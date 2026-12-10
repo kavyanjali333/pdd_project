@@ -59,6 +59,18 @@ jobs:
           npm ci --prefix frontend
           npm ci --prefix backend
 
+      - name: "Stage 2c: Setup Python & Headless OCR Dependencies"
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: automation/requirements.txt
+
+      - name: "Stage 2d: Install OCR Python Packages"
+        run: |
+          python -m pip install --upgrade pip
+          pip install opencv-python-headless pillow numpy pytesseract python-dotenv
+
       # Stage 3: Build Application
       - name: "Stage 3: Build Frontend for GitHub Pages Subpath"
         id: build_step
@@ -76,8 +88,8 @@ jobs:
       - name: "Stage 4: Static Analysis & Unit Tests"
         run: |
           npm test --prefix frontend
-          python3 -m py_compile ocr-service/ocr_engine.py ocr-service/server.py
-          python3 -m unittest discover -s ocr-service -p "test_*.py" -v
+          python -m py_compile ocr-service/ocr_engine.py ocr-service/server.py automation/run_all_suites.py
+          python -m unittest discover -s ocr-service -p "test_*.py" -v
 
       # Stage 5: Deploy to GitHub Pages
       - name: "Stage 5a: Configure GitHub Pages"
