@@ -1,11 +1,31 @@
 {
   "baseUrl": "https://kavyanjali333.github.io/pdd_project/",
-  "httpStatus": 404,
-  "cssAssetsChecked": [],
-  "jsAssetsChecked": [],
-  "domRendered": false,
-  "consoleErrors": [],
-  "screenshotPath": "C:\\Users\\L E N O V O\\pdd_project\\Test Results\\Screenshots\\deployment_http_error_1796932123414.png",
-  "passed": false,
-  "error": "Live URL https://kavyanjali333.github.io/pdd_project/ returned HTTP 404."
+  "httpStatus": 200,
+  "cssAssetsChecked": [
+    {
+      "url": "https://kavyanjali333.github.io/pdd_project/assets/index-CxD8_zBf.css",
+      "status": 200,
+      "bytes": 40022
+    }
+  ],
+  "jsAssetsChecked": [
+    {
+      "url": "https://kavyanjali333.github.io/pdd_project/assets/index-BbVYn94Q.js",
+      "status": 200,
+      "bytes": 142775
+    }
+  ],
+  "domRendered": true,
+  "consoleErrors": [
+    "[SEVERE] https://kavyanjali333.github.io/pdd_project/ - Access to XMLHttpRequest at 'http://localhost:5000/api/countries?popular=true' from origin 'https://kavyanjali333.github.io' has been blocked by CORS policy: Permission was denied for this request to access the `loopback` address space.",
+    "[SEVERE] http://localhost:5000/api/countries?popular=true - Failed to load resource: net::ERR_FAILED",
+    "[SEVERE] https://kavyanjali333.github.io/pdd_project/ - Access to XMLHttpRequest at 'http://localhost:5000/api/health' from origin 'https://kavyanjali333.github.io' has been blocked by CORS policy: Permission was denied for this request to access the `loopback` address space.",
+    "[SEVERE] http://localhost:5000/api/health - Failed to load resource: net::ERR_FAILED",
+    "[SEVERE] https://kavyanjali333.github.io/pdd_project/ - Access to XMLHttpRequest at 'http://localhost:5000/api/chatbot/history?sessionId=sess_mxi0r4yl' from origin 'https://kavyanjali333.github.io' has been blocked by CORS policy: Permission was denied for this request to access the `loopback` address space.",
+    "[SEVERE] http://localhost:5000/api/chatbot/history?sessionId=sess_mxi0r4yl - Failed to load resource: net::ERR_FAILED"
+  ],
+  "screenshotPath": "C:\\Users\\L E N O V O\\pdd_project\\Test Results\\Screenshots\\deployment_verified_1796935084767.png",
+  "passed": true,
+  "error": "",
+  "title": "Home | Hassle-Free Visa Assistance"
 }

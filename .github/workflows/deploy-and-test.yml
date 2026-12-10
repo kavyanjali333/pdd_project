@@ -25,7 +25,6 @@ concurrency:
 env:
   NODE_VERSION: "22"
   PYTHON_VERSION: "3.11"
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   build:
@@ -37,11 +36,11 @@ jobs:
     steps:
       # Stage 1: Repository Checkout
       - name: "Stage 1: Repository Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Stage 2: Dependency Installation
       - name: "Stage 2: Setup Node.js & Install Dependencies"
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -55,7 +54,7 @@ jobs:
           npm ci --prefix backend
 
       - name: "Stage 2c: Setup Python & Headless OCR Dependencies"
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
@@ -126,10 +125,10 @@ jobs:
 
     steps:
       - name: "Checkout Repository for Automation Framework"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: "Setup Node.js for Unit Suite Execution"
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -143,7 +142,7 @@ jobs:
           npm ci --prefix backend
 
       - name: "Setup Python & Headless Chrome"
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
@@ -204,7 +203,7 @@ jobs:
       # Stage 11: Upload Artifacts (Always upload regardless of pass/fail, 30-day retention)
       - name: "Stage 11: Upload Reports, Excel Sheets, Screenshots & Logs"
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: phase7-live-e2e-reports-run-${{ github.run_number }}
           path: "Test Results/"
