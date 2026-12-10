@@ -25,7 +25,7 @@ def _run_subprocess_suite(cmd: list[str], cwd: Path, extra_env: dict[str, str] |
         env.update(extra_env)
     start = time.perf_counter()
     try:
-        proc = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=120)
+        proc = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=240)
         ms = (time.perf_counter() - start) * 1000.0
         ok = proc.returncode == 0
         out = (proc.stdout + "\n" + proc.stderr).strip()

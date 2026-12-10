@@ -53,7 +53,7 @@ def run_deploy_suite(settings: AutomationSettings, deployment_diag: dict[str, An
         })
 
     # Next 150: Live Deployment Verification against BASE_URL (reusing fast verified probe or sampling live routes)
-    live_paths = ["", "countries", "compare", "eligibility", "login", "register", "404.html", ".nojekyll"]
+    live_paths = ["", "countries", "compare", "eligibility", "login", "register", "about", "404.html"]
     cached_probe: dict[str, tuple[int, float, str]] = {}
     for p in live_paths:
         target = urljoin(settings.base_url, p)
