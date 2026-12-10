@@ -28,16 +28,11 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
-  build_and_deploy:
-    name: Build, Analyze & Deploy to GitHub Pages
+  build:
+    name: Build & Static Analysis
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
       build_status: ${{ steps.build_step.outcome }}
-      deploy_status: ${{ steps.deployment.outcome }}
 
     steps:
       # Stage 1: Repository Checkout
@@ -86,7 +81,6 @@ jobs:
             cp frontend/dist/index.html "frontend/dist/$route/index.html"
           done
           cp frontend/dist/index.html frontend/dist/404.html
-          touch frontend/dist/.nojekyll
 
       # Stage 4: Static Analysis & Unit Verification
       - name: "Stage 4: Static Analysis & Unit Tests"
@@ -95,23 +89,39 @@ jobs:
           python -m py_compile ocr-service/ocr_engine.py ocr-service/server.py automation/run_all_suites.py
           python -m unittest discover -s ocr-service -p "test_*.py" -v
 
-      # Stage 5: Deploy to GitHub Pages
+      # Stage 5a & 5b: Configure Pages & Upload Pages Artifact (v4)
       - name: "Stage 5a: Configure GitHub Pages"
         uses: actions/configure-pages@v5
 
       - name: "Stage 5b: Upload Pages Artifact"
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: frontend/dist
 
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+      deploy_status: ${{ steps.deployment.outcome }}
+
+    steps:
+      # Stage 5c: Deploy to GitHub Pages
       - name: "Stage 5c: Deploy to GitHub Pages"
         id: deployment
         uses: actions/deploy-pages@v4
 
   verify_and_e2e_test:
     name: Live Verification, Selenium E2E & Multi-Suite Reports
-    needs: build_and_deploy
-    if: always() && needs.build_and_deploy.result == 'success'
+    needs: deploy
+    if: always() && needs.deploy.result == 'success'
     runs-on: ubuntu-latest
 
     steps:
@@ -154,7 +164,7 @@ jobs:
         run: |
           RAW_URL="${{ inputs.target_url }}"
           if [ -z "$RAW_URL" ]; then
-            RAW_URL="${{ needs.build_and_deploy.outputs.page_url }}"
+            RAW_URL="${{ needs.deploy.outputs.page_url }}"
           fi
           if [ -z "$RAW_URL" ]; then
             RAW_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
