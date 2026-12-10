@@ -36,11 +36,11 @@ jobs:
     steps:
       # Stage 1: Repository Checkout
       - name: "Stage 1: Repository Checkout"
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       # Stage 2: Dependency Installation
       - name: "Stage 2: Setup Node.js & Install Dependencies"
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -54,7 +54,7 @@ jobs:
           npm ci --prefix backend
 
       - name: "Stage 2c: Setup Python & Headless OCR Dependencies"
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
@@ -88,12 +88,12 @@ jobs:
           python -m py_compile ocr-service/ocr_engine.py ocr-service/server.py automation/run_all_suites.py
           python -m unittest discover -s ocr-service -p "test_*.py" -v
 
-      # Stage 5a & 5b: Configure Pages & Upload Pages Artifact (v4)
+      # Stage 5a & 5b: Configure Pages & Upload Pages Artifact (Node 24 native)
       - name: "Stage 5a: Configure GitHub Pages"
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: "Stage 5b: Upload Pages Artifact"
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist
 
@@ -115,7 +115,7 @@ jobs:
       # Stage 5c: Deploy to GitHub Pages
       - name: "Stage 5c: Deploy to GitHub Pages"
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   verify_and_e2e_test:
     name: Live Verification, Selenium E2E & Multi-Suite Reports
@@ -125,10 +125,10 @@ jobs:
 
     steps:
       - name: "Checkout Repository for Automation Framework"
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: "Setup Node.js for Unit Suite Execution"
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -142,7 +142,7 @@ jobs:
           npm ci --prefix backend
 
       - name: "Setup Python & Headless Chrome"
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
@@ -205,7 +205,7 @@ jobs:
       # Stage 11: Upload Artifacts (Always upload regardless of pass/fail, 30-day retention)
       - name: "Stage 11: Upload Reports, Excel Sheets, Screenshots & Logs"
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: phase7-live-e2e-reports-run-${{ github.run_number }}
           path: "Test Results/"
