@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Hassle-Free Visa",
+    "slug": "hassle-free-visa-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#0A192F"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hasslefreevisa.app"
+    },
+    "android": {
+      "package": "com.hasslefreevisa.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0A192F"
+      }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Hassle-Free Visa to access your photos for passport and biometric photo verification.",
+          "cameraPermission": "Allow Hassle-Free Visa to use the camera to scan your passport or documents."
+        }
+      ],
+      "expo-asset",
+      "expo-font"
+    ]
+  }
+}

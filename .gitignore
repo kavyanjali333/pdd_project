@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Environment variables & Firebase secrets
+.env
+backend/.env
+frontend/.env
+ocr-service/.env
+mobile-app/.env
+backend/secrets/
+*firebase-adminsdk*.json
+*service-account*.json
+google-services.json
+.firebase/
+
+# Build outputs
+frontend/dist/
+backend/dist/
+
+# Uploaded files & local storage
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/data/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
