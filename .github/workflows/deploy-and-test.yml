@@ -1,0 +1,187 @@
+name: Phase 7 - Deploy to GitHub Pages and Live E2E Testing
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Optional live deployment URL override (defaults to GitHub Pages URL)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+  PYTHON_VERSION: "3.11"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  build_and_deploy:
+    name: Build, Analyze & Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+      build_status: ${{ steps.build_step.outcome }}
+      deploy_status: ${{ steps.deployment.outcome }}
+
+    steps:
+      # Stage 1: Repository Checkout
+      - name: "Stage 1: Repository Checkout"
+        uses: actions/checkout@v4
+
+      # Stage 2: Dependency Installation
+      - name: "Stage 2: Setup Node.js & Install Dependencies"
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: "Stage 2b: Install Frontend & Backend Dependencies"
+        run: |
+          npm ci --prefix frontend
+          npm ci --prefix backend
+
+      # Stage 3: Build Application
+      - name: "Stage 3: Build Frontend for GitHub Pages Subpath"
+        id: build_step
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '' }}
+          VITE_APP_NAME: Hassle-Free Visa Assistance
+          VITE_ENABLE_DEMO_LOGIN: "false"
+        run: |
+          npm run build --prefix frontend
+          cp frontend/dist/index.html frontend/dist/404.html
+          touch frontend/dist/.nojekyll
+
+      # Stage 4: Static Analysis & Unit Verification
+      - name: "Stage 4: Static Analysis & Unit Tests"
+        run: |
+          npm test --prefix frontend
+          python3 -m py_compile ocr-service/ocr_engine.py ocr-service/server.py
+          python3 -m unittest discover -s ocr-service -p "test_*.py" -v
+
+      # Stage 5: Deploy to GitHub Pages
+      - name: "Stage 5a: Configure GitHub Pages"
+        uses: actions/configure-pages@v5
+
+      - name: "Stage 5b: Upload Pages Artifact"
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+      - name: "Stage 5c: Deploy to GitHub Pages"
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify_and_e2e_test:
+    name: Live Verification, Selenium E2E & Multi-Suite Reports
+    needs: build_and_deploy
+    if: always() && needs.build_and_deploy.result == 'success'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout Repository for Automation Framework"
+        uses: actions/checkout@v4
+
+      - name: "Setup Python & Headless Chrome"
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: automation/requirements.txt
+
+      - name: "Install Chrome for Selenium"
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: "Install Automation Dependencies"
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r automation/requirements.txt
+
+      - name: "Determine Live BASE_URL"
+        id: target
+        run: |
+          RAW_URL="${{ inputs.target_url }}"
+          if [ -z "$RAW_URL" ]; then
+            RAW_URL="${{ needs.build_and_deploy.outputs.page_url }}"
+          fi
+          if [ -z "$RAW_URL" ]; then
+            RAW_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          fi
+          echo "BASE_URL=$RAW_URL" >> "$GITHUB_ENV"
+          echo "url=$RAW_URL" >> "$GITHUB_OUTPUT"
+
+      # Stage 6: Wait for Deployment
+      - name: "Stage 6: Wait for Live GitHub Pages Availability"
+        run: |
+          python automation/utils/deployment_verifier.py --wait --timeout 180
+
+      # Stage 7: Deployment Verification
+      - name: "Stage 7: Verify Live Deployment (HTTP 200, CSS, JS, DOM Render)"
+        id: verify_deploy
+        run: |
+          python automation/utils/deployment_verifier.py --strict
+
+      # Stage 8, 9, 10: Run Selenium E2E (470+ cases) & Multi-Suite Runners + Excel/HTML Reports
+      - name: "Stage 8-10: Execute Selenium E2E Tests & Generate All Excel/HTML/JSON Reports"
+        id: run_tests
+        continue-on-error: true
+        env:
+          BUILD_STATUS: "PASS"
+          DEPLOY_STATUS: "PASS"
+          CI_RUN_ID: ${{ github.run_id }}
+          CI_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          python automation/run_all_suites.py --base-url "${{ env.BASE_URL }}" --parallel 4
+
+      # Stage 13 (prepare history before artifact upload)
+      - name: "Stage 13: Update Historical Execution Evidence"
+        if: always()
+        run: |
+          python automation/utils/history_tracker.py
+
+      # Stage 11: Upload Artifacts (Always upload regardless of pass/fail, 30-day retention)
+      - name: "Stage 11: Upload Reports, Excel Sheets, Screenshots & Logs"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase7-live-e2e-reports-run-${{ github.run_number }}
+          path: "Test Results/"
+          retention-days: 30
+          if-no-files-found: warn
+
+      # Stage 12: Publish GitHub Actions Execution Summary
+      - name: "Stage 12: Publish Execution Summary"
+        if: always()
+        run: |
+          if [ -f "Test Results/Summary/summary.md" ]; then
+            cat "Test Results/Summary/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Execution Summary Missing" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Quality Gate: Fail only if deployment failed OR > 5% critical tests failed (pass rate < 95%)
+      - name: "Evaluate Quality Gate (Pass Rate >= 95%)"
+        run: |
+          python automation/utils/quality_gate.py

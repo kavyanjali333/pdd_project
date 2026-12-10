@@ -1,0 +1,11 @@
+{
+  "baseUrl": "https://kavyanjali333.github.io/pdd_project/",
+  "httpStatus": 404,
+  "cssAssetsChecked": [],
+  "jsAssetsChecked": [],
+  "domRendered": false,
+  "consoleErrors": [],
+  "screenshotPath": "C:\\Users\\L E N O V O\\pdd_project\\Test Results\\Screenshots\\deployment_http_error_1796932123414.png",
+  "passed": false,
+  "error": "Live URL https://kavyanjali333.github.io/pdd_project/ returned HTTP 404."
+}

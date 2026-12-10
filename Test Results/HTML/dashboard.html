@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Phase 7 Multi-Suite Quality Dashboard</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f8fafc; color: #0f294a; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(15,41,74,0.08); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px; text-align: left; font-size: 13px; }
+    th { background: #0f294a; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Phase 7 CI/CD Multi-Suite Quality Dashboard</h1>
+    <p><strong>Live Target:</strong> https://kavyanjali333.github.io/pdd_project/ | <strong>Timestamp:</strong> 2026-12-10 19:48:41 UTC</p>
+    <svg width="740" height="335"><text x="0" y="28" font-size="12" fill="#0f294a" font-weight="600">Selenium Live E2E</text><rect x="190" y="14" width="380" height="20" rx="6" fill="#e2e8f0" /><rect x="190" y="14" width="4" height="20" rx="6" fill="#dc2626" /><text x="580" y="28" font-size="12" fill="#0f294a">0.0% (0/470)</text><text x="0" y="70" font-size="12" fill="#0f294a" font-weight="600">Appium Android Mobile</text><rect x="190" y="56" width="380" height="20" rx="6" fill="#e2e8f0" /><rect x="190" y="56" width="4" height="20" rx="6" fill="#dc2626" /><text x="580" y="70" font-size="12" fill="#0f294a">0.0% (0/300)</text><text x="0" y="112" font-size="12" fill="#0f294a" font-weight="600">Unit Tests</text><rect x="190" y="98" width="380" height="20" rx="6" fill="#e2e8f0" /><rect x="190" y="98" width="380" height="20" rx="6" fill="#16a34a" /><text x="580" y="112" font-size="12" fill="#0f294a">100.0% (300/300)</text><text x="0" y="154" font-size="12" fill="#0f294a" font-weight="600">Load Tests</text><rect x="190" y="140" width="380" height="20" rx="6" fill="#e2e8f0" /><rect x="190" y="140" width="4" height="20" rx="6" fill="#dc2626" /><text x="580" y="154" font-size="12" fill="#0f294a">0.0% (0/300)</text><text x="0" y="196" font-size="12" fill="#0f294a" font-weight="600">Validation Tests</text><rect x="190" y="182" width="380" height="20" rx="6" fill="#e2e8f0" /><rect x="190" y="182" width="380" height="20" rx="6" fill="#16a34a" /><text x="580" y="196" font-size="12" fill="#0f294a">100.0% (300/300)</text><text x="0" y="238" font-size="12" fill="#0f294a" font-weight="600">Vulnerability Tests</text><rect x="190" y="224" width="380" height="20" rx="6" fill="#e2e8f0" /><rect x="190" y="224" width="380" height="20" rx="6" fill="#16a34a" /><text x="580" y="238" font-size="12" fill="#0f294a">100.0% (300/300)</text><text x="0" y="280" font-size="12" fill="#0f294a" font-weight="600">Deploy Tests</text><rect x="190" y="266" width="380" height="20" rx="6" fill="#e2e8f0" /><rect x="190" y="266" width="190" height="20" rx="6" fill="#d97706" /><text x="580" y="280" font-size="12" fill="#0f294a">50.0% (150/300)</text></svg>
+  </div>
+  <div class="card">
+    <h2>Suite-by-Suite Execution Matrix (300+ Cases Per Suite)</h2>
+    <table>
+      <thead><tr><th>Suite</th><th>Total</th><th>Passed</th><th>Failed</th><th>Skipped/Blocked</th><th>Pass Rate</th><th>Duration</th><th>Excel Workbook</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Selenium Live E2E</td>
+          <td>470</td>
+          <td>0</td>
+          <td>60</td>
+          <td>410</td>
+          <td>0.0%</td>
+          <td>0.0s</td>
+          <td>Automation_Test_Report.xlsx</td>
+        </tr>
+        
+        <tr>
+          <td>Appium Android Mobile</td>
+          <td>300</td>
+          <td>0</td>
+          <td>0</td>
+          <td>300</td>
+          <td>0.0%</td>
+          <td>0.3s</td>
+          <td>Appium_Mobile_Test_Report.xlsx</td>
+        </tr>
+        
+        <tr>
+          <td>Unit Tests</td>
+          <td>300</td>
+          <td>300</td>
+          <td>0</td>
+          <td>0</td>
+          <td>100.0%</td>
+          <td>16.82s</td>
+          <td>Unit_Test_Report.xlsx</td>
+        </tr>
+        
+        <tr>
+          <td>Load Tests</td>
+          <td>300</td>
+          <td>0</td>
+          <td>300</td>
+          <td>0</td>
+          <td>0.0%</td>
+          <td>261.45s</td>
+          <td>Load_Test_Report.xlsx</td>
+        </tr>
+        
+        <tr>
+          <td>Validation Tests</td>
+          <td>300</td>
+          <td>300</td>
+          <td>0</td>
+          <td>0</td>
+          <td>100.0%</td>
+          <td>2.3s</td>
+          <td>Validation_Test_Report.xlsx</td>
+        </tr>
+        
+        <tr>
+          <td>Vulnerability Tests</td>
+          <td>300</td>
+          <td>300</td>
+          <td>0</td>
+          <td>0</td>
+          <td>100.0%</td>
+          <td>0.02s</td>
+          <td>Vulnerability_Test_Report.xlsx</td>
+        </tr>
+        
+        <tr>
+          <td>Deploy Tests</td>
+          <td>300</td>
+          <td>150</td>
+          <td>150</td>
+          <td>0</td>
+          <td>50.0%</td>
+          <td>36.38s</td>
+          <td>Deploy_Test_Report.xlsx</td>
+        </tr>
+        </tbody>
+    </table>
+  </div>
+</body>
+</html>
